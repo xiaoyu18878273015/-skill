@@ -1,0 +1,7 @@
+# 保护个人隐私论文数据、API Key 与运行缓存，不上传到 GitHub
+workspace_data/
+config.json
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

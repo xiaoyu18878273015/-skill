@@ -1,0 +1,1499 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>论文工作台 · Thesis Studio</title>
+<style>
+  :root {
+    --bg: #f5f3ee;
+    --surface: #ffffff;
+    --surface-soft: #faf8f4;
+    --surface-hover: #f1eee7;
+    --border: #e5e1d8;
+    --border-strong: #d5cfc3;
+    --text: #191d23;
+    --text-2: #4b525c;
+    --muted: #7c828c;
+    --primary: #1e3f66;
+    --primary-light: #ebf1f8;
+    --primary-hover: #16304f;
+    --accent: #c8552d;
+    --accent-hover: #ad4420;
+    --ok: #1d7a4f;
+    --ok-bg: #e7f6ee;
+    --warn: #b4690e;
+    --warn-bg: #fef4e5;
+    --danger: #b93838;
+    --danger-bg: #fdeeee;
+    --radius: 11px;
+    --radius-sm: 7px;
+    --shadow-sm: 0 1px 3px rgba(25, 29, 35, 0.04), 0 1px 2px rgba(25, 29, 35, 0.03);
+    --shadow: 0 6px 20px rgba(25, 29, 35, 0.06);
+    --shadow-lg: 0 20px 50px rgba(15, 23, 35, 0.18);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+    background: var(--bg); color: var(--text); font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #d6d1c6; border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: #bdb7a9; }
+
+  button, input, select, textarea { font-family: inherit; font-size: 13px; }
+  button {
+    cursor: pointer; border: 1px solid var(--border); background: var(--surface);
+    color: var(--text); border-radius: var(--radius-sm); padding: 7px 12px;
+    transition: all .15s ease; display: inline-flex; align-items: center; gap: 6px;
+    white-space: nowrap; font-weight: 500;
+  }
+  button:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+  button:disabled { opacity: .55; cursor: not-allowed; }
+  button.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  button.primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+  button.accent {
+    background: linear-gradient(135deg, #d15b31 0%, #b84721 100%);
+    color: #fff; border-color: #b84721; font-weight: 600;
+    box-shadow: 0 2px 8px rgba(200, 85, 45, 0.25);
+  }
+  button.accent:hover { filter: brightness(1.05); transform: translateY(-0.5px); }
+  button.ghost { border-color: transparent; background: transparent; color: var(--text-2); }
+  button.ghost:hover { background: var(--surface-hover); color: var(--text); }
+  button.danger { color: var(--danger); border-color: #f0c9c9; background: #fff; }
+  button.danger:hover { background: var(--danger-bg); }
+  button.sm { padding: 4px 9px; font-size: 12px; }
+  button.icon-btn { padding: 6px; width: 32px; height: 32px; justify-content: center; }
+
+  input[type="text"], input[type="password"], input[type="number"], select, textarea {
+    border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 7px 11px;
+    background: var(--surface); color: var(--text); outline: none; transition: border-color .15s, box-shadow .15s;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--primary); box-shadow: 0 0 0 3px rgba(30, 63, 102, 0.1);
+  }
+  svg.ico { width: 15px; height: 15px; flex-shrink: 0; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* App Shell */
+  .app { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+  .topbar {
+    height: 56px; background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 0 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-shrink: 0;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .brand {
+    display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 16px;
+    color: var(--primary); cursor: pointer; letter-spacing: -0.01em;
+  }
+  .brand-logo {
+    width: 30px; height: 30px; border-radius: 8px;
+    background: linear-gradient(135deg, #1e3f66 0%, #2f5e94 100%);
+    color: #fff; display: grid; place-items: center; box-shadow: 0 2px 6px rgba(30, 63, 102, 0.22);
+  }
+  .ws-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    max-width: 340px; background: var(--surface-soft); border: 1px solid var(--border);
+    border-radius: 99px; padding: 5px 12px; font-size: 12px; color: var(--text-2); cursor: pointer;
+    transition: .15s;
+  }
+  .ws-pill span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ws-pill:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+  .topbar-actions { display: flex; align-items: center; gap: 8px; }
+
+  .main { display: flex; flex: 1; min-height: 0; overflow: hidden; }
+
+  /* Sidebar */
+  .sidebar {
+    width: 296px; min-width: 260px; background: var(--surface); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; flex-shrink: 0; transition: width .2s ease, min-width .2s ease;
+  }
+  .sidebar.collapsed { width: 0; min-width: 0; overflow: hidden; border-right: none; }
+  .sidebar-head {
+    padding: 12px; border-bottom: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 9px; background: var(--surface-soft);
+  }
+  .search-wrap { position: relative; }
+  .search-wrap svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+  .search-box { width: 100%; padding-left: 32px !important; background: var(--surface); }
+  .filter-row { display: flex; gap: 5px; flex-wrap: wrap; }
+  .pill {
+    font-size: 11.5px; padding: 3px 9px; border-radius: 99px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text-2); cursor: pointer; transition: .15s;
+  }
+  .pill:hover { border-color: var(--primary); color: var(--primary); }
+  .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  .tree { flex: 1; overflow-y: auto; padding: 10px 8px; }
+  .major-group { margin-bottom: 6px; }
+  .major-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 7px 9px; border-radius: 8px; cursor: pointer; font-weight: 600; color: var(--text);
+    transition: .12s;
+  }
+  .major-header:hover { background: var(--surface-hover); }
+  .major-left { display: flex; align-items: center; gap: 7px; min-width: 0; }
+  .major-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; }
+  .count-tag {
+    font-size: 11px; color: var(--muted); background: #eeebe3; border-radius: 99px;
+    padding: 1px 7px; font-weight: 600;
+  }
+  .paper-list { padding-left: 12px; margin-top: 3px; display: flex; flex-direction: column; gap: 3px; }
+  .paper-item {
+    padding: 8px 10px; border-radius: 8px; cursor: pointer; border: 1px solid transparent;
+    display: flex; flex-direction: column; gap: 5px; position: relative; transition: .12s;
+  }
+  .paper-item:hover { background: var(--surface-soft); border-color: var(--border); }
+  .paper-item.active {
+    background: var(--primary-light); border-color: #bfd3e8;
+  }
+  .paper-item.active::before {
+    content: ""; position: absolute; left: 0; top: 7px; bottom: 7px; width: 3px;
+    border-radius: 0 3px 3px 0; background: var(--primary);
+  }
+  .paper-title { font-size: 13px; font-weight: 500; line-height: 1.38; word-break: break-all; color: var(--text); }
+  .paper-meta { display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--muted); }
+  .status-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 1.5px 7px; border-radius: 99px; font-size: 11px; font-weight: 600;
+  }
+  .status-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+  .st-收集文献 { background: #eef1f5; color: #4a5568; }
+  .st-初稿中 { background: #fef3c7; color: #92400e; }
+  .st-待排版 { background: #fdeee7; color: #b84721; }
+  .st-已定稿 { background: var(--ok-bg); color: var(--ok); }
+
+  /* Content */
+  .content { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden; }
+
+  /* Dashboard */
+  .dashboard { padding: 26px 32px; overflow-y: auto; flex: 1; }
+  .dash-hero {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    margin-bottom: 22px; flex-wrap: wrap;
+  }
+  .dash-hero h1 { margin: 0 0 5px 0; font-size: 22px; letter-spacing: -0.02em; }
+  .dash-sub { color: var(--muted); font-size: 13px; }
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+  .stat-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px 18px; box-shadow: var(--shadow-sm); display: flex; align-items: center; justify-content: space-between;
+  }
+  .stat-label { font-size: 12px; color: var(--muted); margin-bottom: 6px; font-weight: 500; }
+  .stat-val { font-size: 26px; font-weight: 700; color: var(--text); letter-spacing: -0.02em; }
+  .stat-icon {
+    width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
+  }
+
+  .section-bar {
+    display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 12px; flex-wrap: wrap;
+  }
+  .section-title { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .seg-tabs {
+    display: inline-flex; background: #eae6dd; padding: 3px; border-radius: 8px; gap: 2px;
+  }
+  .seg-tab {
+    border: none; background: transparent; padding: 5px 11px; border-radius: 6px;
+    font-size: 12px; font-weight: 600; color: var(--text-2);
+  }
+  .seg-tab:hover { background: rgba(255,255,255,0.5); border-color: transparent; }
+  .seg-tab.active { background: var(--surface); color: var(--primary); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+
+  .folder-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+  .folder-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 18px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 12px;
+    transition: transform .15s, box-shadow .15s, border-color .15s;
+  }
+  .folder-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); border-color: var(--border-strong); }
+  .folder-card-top { display: flex; align-items: center; justify-content: space-between; }
+  .folder-title { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 9px; color: var(--text); }
+  .folder-ico-box {
+    width: 32px; height: 32px; border-radius: 8px; background: var(--primary-light); color: var(--primary);
+    display: grid; place-items: center;
+  }
+  .progress-bar { height: 5px; background: #efece5; border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--ok); border-radius: 99px; transition: width .3s; }
+  .folder-papers { display: flex; flex-direction: column; gap: 7px; }
+  .folder-paper-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 5px 7px; border-radius: 6px; cursor: pointer; transition: .12s;
+  }
+  .folder-paper-row:hover { background: var(--surface-soft); }
+  .folder-paper-link {
+    font-size: 13px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1;
+  }
+  .folder-card-foot { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 6px; border-top: 1px dashed var(--border); }
+
+  /* Table view for 100+ papers */
+  .table-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow-sm); overflow: hidden;
+  }
+  .paper-table { width: 100%; border-collapse: collapse; text-align: left; }
+  .paper-table th {
+    padding: 11px 14px; font-size: 12px; font-weight: 600; color: var(--muted);
+    background: var(--surface-soft); border-bottom: 1px solid var(--border);
+  }
+  .paper-table td { padding: 11px 14px; border-bottom: 1px solid #f0ede6; font-size: 13px; }
+  .paper-table tr:last-child td { border-bottom: none; }
+  .paper-table tbody tr { cursor: pointer; transition: .1s; }
+  .paper-table tbody tr:hover { background: var(--surface-soft); }
+
+  /* Paper Focus Workspace */
+  .paper-workspace { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+  .paper-toolbar {
+    background: var(--surface); border-bottom: 1px solid var(--border); padding: 10px 18px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .paper-crumb { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .crumb-major {
+    font-size: 12px; background: var(--surface-soft); border: 1px solid var(--border);
+    padding: 2px 8px; border-radius: 6px; color: var(--text-2);
+  }
+  .paper-crumb strong { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 340px; }
+  .paper-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  .banner-panel {
+    padding: 11px 18px; border-bottom: 1px solid var(--border); font-size: 12.5px;
+  }
+  .check-list { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 7px; }
+  .check-ok { color: var(--ok); font-weight: 500; }
+  .check-warn { color: var(--warn); font-weight: 500; }
+
+  /* Split Panes + Draggable Resizer */
+  .split { display: flex; flex: 1; min-height: 0; overflow: hidden; }
+  .pane-left {
+    width: 43%; min-width: 260px; background: var(--surface-soft);
+    display: flex; flex-direction: column; min-height: 0;
+  }
+  .resizer {
+    width: 5px; background: var(--border); cursor: col-resize; flex-shrink: 0;
+    transition: background .15s; position: relative;
+  }
+  .resizer:hover, .resizer.dragging { background: var(--primary); }
+  .pane-right {
+    flex: 1; min-width: 360px; background: var(--surface);
+    display: flex; flex-direction: column; min-height: 0;
+  }
+
+  .pane-header {
+    padding: 10px 14px; border-bottom: 1px solid var(--border); background: var(--surface);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .pane-title { font-weight: 700; font-size: 13.5px; display: flex; align-items: center; gap: 7px; }
+
+  .material-list {
+    max-height: 185px; overflow-y: auto; padding: 8px 12px; border-bottom: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 5px; background: var(--surface);
+  }
+  .mat-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 6px 9px; border-radius: 7px; border: 1px solid transparent; cursor: pointer; transition: .12s;
+  }
+  .mat-row:hover { background: var(--surface-soft); border-color: var(--border); }
+  .mat-row.active { background: var(--primary-light); border-color: #bfd3e8; }
+  .mat-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+  .ext-tag {
+    font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 4px;
+    background: #eae6dd; color: var(--text-2); text-transform: uppercase;
+  }
+  .ext-pdf { background: #fde8e8; color: #b93838; }
+  .ext-docx { background: #e6f0fa; color: #1e4e8c; }
+  .mat-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+
+  .preview-box { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+  .preview-bar {
+    padding: 7px 14px; border-bottom: 1px solid var(--border); background: var(--surface-soft);
+    display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--text-2);
+  }
+  .preview-body { flex: 1; overflow: auto; padding: 16px; background: #fff; }
+  .preview-body pre {
+    margin: 0; white-space: pre-wrap; word-break: break-word; font-family: inherit;
+    line-height: 1.75; font-size: 13.5px; color: var(--text);
+  }
+  .preview-iframe { width: 100%; height: 100%; border: none; background: #fff; }
+  .preview-img { max-width: 100%; border-radius: 8px; border: 1px solid var(--border); }
+
+  /* Right Pane: AI + Editor + Live A4 Preview */
+  .ai-bar {
+    padding: 10px 14px; background: linear-gradient(90deg, #faf7f0 0%, #f5f7fb 100%);
+    border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .ai-bar input { flex: 1; min-width: 180px; background: #fff; }
+  .editor-tools {
+    padding: 7px 14px; border-bottom: 1px solid var(--border); background: var(--surface-soft);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+  .editor-insert { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+  .editor-textarea {
+    flex: 1; width: 100%; border: none; border-radius: 0; resize: none; padding: 18px 24px;
+    font-family: "SFMono-Regular", Consolas, "PingFang SC", "Microsoft YaHei", monospace;
+    font-size: 14px; line-height: 1.8; background: var(--surface); color: var(--text);
+  }
+  .editor-textarea:focus { box-shadow: none; }
+
+  /* Simulated A4 Live Preview */
+  .live-a4-wrap {
+    flex: 1; overflow-y: auto; background: #ebe8e0; padding: 24px; display: none;
+  }
+  .live-a4-page {
+    max-width: 720px; margin: 0 auto; background: #fff; min-height: 820px;
+    padding: 48px 54px; box-shadow: 0 4px 24px rgba(0,0,0,0.09); border-radius: 3px;
+    font-family: "Songti SC", "SimSun", Georgia, serif; color: #111; line-height: 1.85; font-size: 15px;
+  }
+  .live-a4-page h1 { text-align: center; font-size: 20px; font-family: "Heiti SC", "SimHei", sans-serif; margin: 0 0 18px; }
+  .live-a4-page h2 { text-align: center; font-size: 17px; font-family: "Heiti SC", "SimHei", sans-serif; margin: 22px 0 12px; }
+  .live-a4-page h3 { font-size: 16px; font-family: "Heiti SC", "SimHei", sans-serif; margin: 16px 0 8px; text-indent: 2em; }
+  .live-a4-page h4 { font-size: 15px; font-family: "Heiti SC", "SimHei", sans-serif; margin: 12px 0 6px; text-indent: 2em; }
+  .live-a4-page p { text-indent: 2em; margin: 0 0 10px; text-align: justify; }
+  .live-a4-page p.no-indent { text-indent: 0; }
+  .live-a4-page table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13.5px; }
+  .live-a4-page th { border-top: 2px solid #111; border-bottom: 1px solid #111; padding: 6px 8px; text-align: center; }
+  .live-a4-page td { padding: 6px 8px; text-align: center; }
+  .live-a4-page tbody tr:last-child td { border-bottom: 2px solid #111; }
+
+  .output-bar {
+    padding: 9px 14px; border-top: 1px solid var(--border); background: var(--surface-soft);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 12px;
+  }
+  .output-links { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .output-chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: var(--ok-bg); color: var(--ok); border: 1px solid #b5e0c8;
+    padding: 4px 10px; border-radius: 99px; text-decoration: none; font-weight: 600;
+  }
+  .output-chip:hover { background: #d4f0e1; }
+
+  /* Modals */
+  .modal-mask {
+    position: fixed; inset: 0; background: rgba(18, 22, 28, 0.48); backdrop-filter: blur(2px);
+    display: none; align-items: center; justify-content: center; z-index: 100; padding: 20px;
+  }
+  .modal-mask.show { display: flex; }
+  .modal {
+    background: var(--surface); border-radius: 14px; width: 760px; max-width: 96vw; max-height: 90vh;
+    display: flex; flex-direction: column; box-shadow: var(--shadow-lg); overflow: hidden;
+  }
+  .modal-head {
+    padding: 15px 20px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; font-weight: 700; font-size: 15px;
+  }
+  .modal-body { padding: 18px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+  .modal-foot { padding: 13px 20px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; background: var(--surface-soft); }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label { font-size: 12px; font-weight: 600; color: var(--text-2); }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .tpl-layout { display: grid; grid-template-columns: 240px 1fr; gap: 16px; min-height: 430px; }
+  .tpl-list { border: 1px solid var(--border); border-radius: 9px; padding: 8px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; background: var(--surface-soft); }
+  .tpl-item { padding: 9px 11px; border-radius: 7px; cursor: pointer; border: 1px solid transparent; transition: .12s; }
+  .tpl-item:hover { background: var(--surface); border-color: var(--border); }
+  .tpl-item.active { background: var(--primary-light); border-color: #bfd3e8; font-weight: 600; color: var(--primary); }
+
+  .toast {
+    position: fixed; right: 22px; bottom: 22px; background: #191d23; color: #fff;
+    padding: 11px 18px; border-radius: 9px; font-size: 13px; opacity: 0; pointer-events: none;
+    transform: translateY(6px); transition: .22s ease; z-index: 200; box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .empty-hint { color: var(--muted); text-align: center; padding: 36px 20px; font-size: 13px; line-height: 1.7; }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="ghost icon-btn" id="btnToggleSidebar" title="收起/展开目录树">
+        <svg class="ico" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div class="brand" onclick="showDashboard()">
+        <div class="brand-logo">
+          <svg class="ico" style="width:17px;height:17px;" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        </div>
+        <span>论文工作台</span>
+      </div>
+      <div class="ws-pill" id="wsPathPill" onclick="openConfigModal()" title="点击切换本地论文库目录与自定义 AI 入口">
+        <svg class="ico" style="width:13px;height:13px;" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        <span id="wsPathText">本地目录：加载中...</span>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button onclick="createMajorPrompt()">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>
+        新建专业
+      </button>
+      <button onclick="openTemplateModal()">
+        <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+        学校模板库
+      </button>
+      <button class="primary" onclick="openConfigModal()">
+        <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        自定义入口
+      </button>
+      <button class="ghost sm" onclick="shutdownServer()" title="关闭后台本地服务" style="color:var(--muted);">退出服务</button>
+    </div>
+  </header>
+
+  <div class="main">
+    <!-- Left Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-head">
+        <div class="search-wrap">
+          <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input class="search-box" type="text" id="searchInput" placeholder="搜索专业或论文题目..." oninput="renderTree(); if(!state.current) renderDashboard();" />
+        </div>
+        <div class="filter-row" id="statusFilters">
+          <span class="pill active" data-status="全部">全部</span>
+          <span class="pill" data-status="收集文献">收集文献</span>
+          <span class="pill" data-status="初稿中">初稿中</span>
+          <span class="pill" data-status="待排版">待排版</span>
+          <span class="pill" data-status="已定稿">已定稿</span>
+        </div>
+      </div>
+      <div class="tree" id="folderTree"></div>
+    </aside>
+
+    <!-- Main Content -->
+    <section class="content">
+      <!-- Dashboard View -->
+      <div class="dashboard" id="dashboardView">
+        <div class="dash-hero">
+          <div>
+            <h1>专业分类工作区</h1>
+            <div class="dash-sub">所有论文、任务书、参考文献与 1:1 排版成稿均直接保存在本地文件夹中，方便批量管理与随时备份。</div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button onclick="openTemplateModal()">管理学校模板</button>
+            <button class="primary" onclick="createMajorPrompt()">+ 新建专业文件夹</button>
+          </div>
+        </div>
+
+        <div class="stats-grid" id="statsGrid"></div>
+
+        <div class="section-bar">
+          <div class="section-title">论文库浏览</div>
+          <div class="seg-tabs">
+            <button class="seg-tab active" id="tabFolders" onclick="setDashMode('folders')">文件夹视图</button>
+            <button class="seg-tab" id="tabTable" onclick="setDashMode('table')">全部论文清单</button>
+          </div>
+        </div>
+
+        <div id="folderGrid" class="folder-grid"></div>
+        <div id="allPapersTable" class="table-card" style="display:none;"></div>
+      </div>
+
+      <!-- Paper Split-Screen Focus View -->
+      <div class="paper-workspace" id="paperView" style="display:none;">
+        <div class="paper-toolbar">
+          <div class="paper-crumb">
+            <button class="sm" onclick="showDashboard()">← 返回总览</button>
+            <span class="crumb-major" id="crumbMajor"></span>
+            <strong id="crumbPaper"></strong>
+          </div>
+          <div class="paper-actions">
+            <select id="paperStatusSelect" onchange="savePaperMeta()">
+              <option value="收集文献">状态：收集文献</option>
+              <option value="初稿中">状态：初稿中</option>
+              <option value="待排版">状态：待排版</option>
+              <option value="已定稿">状态：已定稿</option>
+            </select>
+            <select id="paperTemplateSelect" onchange="savePaperMeta()" style="max-width:250px;" title="选择学校 1:1 排版规范模板"></select>
+            <button onclick="toggleCoverBar()">封面信息</button>
+            <input type="file" id="docxInplaceUpload" accept=".docx" style="display:none;" onchange="formatDocxInplace(event)" />
+            <button onclick="document.getElementById('docxInplaceUpload').click()" title="直接上传已有Word稿件原位洗版，100%保留原生图表与合并表格">导入Word一键洗版</button>
+            <button onclick="runComplianceCheck()">规范预检</button>
+            <button class="accent" onclick="exportFormattedDocx()">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 18 15 15"/></svg>
+              一键排版导出 Word
+            </button>
+          </div>
+        </div>
+
+        <div id="checkBanner" class="banner-panel" style="display:none;background:#f2f7fc;"></div>
+
+        <div id="coverBar" class="banner-panel" style="display:none;background:#faf7f1;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;">
+            <strong>封面信息（导出学校 1:1 模板时自动填入校徽封面表格）</strong>
+            <div style="display:flex;gap:6px;">
+              <button class="sm primary" onclick="saveCoverMeta()">保存封面信息</button>
+              <button class="ghost sm" onclick="toggleCoverBar()">收起</button>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;">
+            <input type="text" id="covCollege" placeholder="学院（如：继续教育学院）" />
+            <input type="text" id="covMajor" placeholder="专业（如：会计学）" />
+            <input type="text" id="covGrade" placeholder="年级（如：2025级）" />
+            <input type="text" id="covStudentId" placeholder="学号" />
+            <input type="text" id="covStudentName" placeholder="学生姓名" />
+            <input type="text" id="covDirection" placeholder="论文研究方向" />
+            <input type="text" id="covAdvisor" placeholder="指导教师" />
+            <input type="text" id="covAdvisorTitle" placeholder="职称（如：教授）" />
+          </div>
+        </div>
+
+        <div class="split" id="splitWrap">
+          <!-- Left: Materials & Preview -->
+          <div class="pane-left" id="paneLeft">
+            <div class="pane-header">
+              <div class="pane-title">
+                <svg class="ico" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                任务书与参考资料
+              </div>
+              <div style="display:flex;gap:6px;">
+                <input type="file" id="materialUploadInput" multiple style="display:none;" onchange="uploadMaterials(event)" />
+                <button class="sm primary" onclick="document.getElementById('materialUploadInput').click()">+ 导入资料</button>
+              </div>
+            </div>
+            <div class="material-list" id="materialList"></div>
+            <div class="preview-box">
+              <div class="preview-bar">
+                <span id="previewTitle" style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">选择上方资料即可在此直接查阅</span>
+                <div style="display:flex;gap:6px;" id="previewModes"></div>
+              </div>
+              <div class="preview-body" id="previewBody">
+                <div class="empty-hint">点击上方任意任务书、PDF 文献、Word 或文本即可同步查阅。<br>拖动中间分隔线可自由调整左右栏宽度。</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="resizer" id="splitResizer" title="拖动调整左右栏宽度"></div>
+
+          <!-- Right: AI Drafting + Editor / Live A4 Preview -->
+          <div class="pane-right">
+            <div class="ai-bar">
+              <input type="text" id="aiExtraPrompt" placeholder="给 AI 的写作要求（如：严格按任务书提纲撰写 8000 字初稿、补充近三年案例数据...）" />
+              <button class="sm" onclick="copyAiPrompt()" title="把左侧勾选的任务书与文献自动打包成提示词，复制给外部 AI">打包提示词</button>
+              <button class="sm primary" id="btnAiDraft" onclick="generateAiDraft()">AI 生成初稿</button>
+            </div>
+            <div class="editor-tools">
+              <div class="editor-insert">
+                <div class="seg-tabs" style="margin-right:6px;">
+                  <button class="seg-tab active" id="modeEditBtn" onclick="setEditorMode('edit')">编辑初稿</button>
+                  <button class="seg-tab" id="modePrevBtn" onclick="setEditorMode('preview')">A4 排版预览</button>
+                </div>
+                <button class="sm ghost" onclick="insertSnippet('# 论文主标题\n\n')">+主标题</button>
+                <button class="sm ghost" onclick="insertSnippet('## 摘要\n\n\n关键词：词一 词二 词三\n\n')">+摘要</button>
+                <button class="sm ghost" onclick="insertSnippet('## 一、章节标题\n\n')">+一级(一、)</button>
+                <button class="sm ghost" onclick="insertSnippet('### （一）小节标题\n\n')">+二级(（一）)</button>
+                <button class="sm ghost" onclick="insertSnippet('#### 1.条目标题\n\n')">+三级(1.)</button>
+                <button class="sm ghost" onclick="insertSnippet('表1 表格名称\n\n| 列1 | 列2 | 列3 |\n| :--- | :---: | :---: |\n| 数据 | 数据 | 数据 |\n\n')">+三线表</button>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted);">
+                <span id="wordCountLabel">0 字</span>
+                <span id="saveStateLabel">已保存</span>
+                <button class="sm" onclick="saveDraft(true)">保存 (Ctrl+S)</button>
+              </div>
+            </div>
+
+            <textarea class="editor-textarea" id="draftEditor" placeholder="在此撰写或粘贴 AI 生成的论文初稿（Markdown 格式，支持一键按学校模板 1:1 导出 Word）..."></textarea>
+            <div class="live-a4-wrap" id="liveA4Wrap">
+              <div class="live-a4-page" id="liveA4Page"></div>
+            </div>
+
+            <div class="output-bar">
+              <div class="output-links" id="outputLinks">
+                <span style="color:var(--muted);">成稿输出：暂无（点击右上角「一键排版导出 Word」）</span>
+              </div>
+              <button class="sm danger" onclick="deleteCurrentPaper()">删除论文</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- Config Modal -->
+<div class="modal-mask" id="configModal">
+  <div class="modal">
+    <div class="modal-head">
+      <span>自定义入口设置（本地存储路径 & AI 接口）</span>
+      <button class="ghost sm" onclick="closeModal('configModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label>本地数据根目录入口（支持填写电脑任意路径，例如 D:\我的论文库 或 /Users/xxx/Papers）</label>
+        <input type="text" id="cfgWorkspaceDir" />
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>自定义 AI 接口地址（OpenAI 兼容 Base URL）</label>
+          <input type="text" id="cfgAiBaseUrl" placeholder="例如 https://api.deepseek.com/v1" />
+        </div>
+        <div class="field">
+          <label>模型名称（Model）</label>
+          <input type="text" id="cfgAiModel" placeholder="例如 deepseek-chat / gpt-4o" />
+        </div>
+      </div>
+      <div class="field">
+        <label>API Key（仅保存在本地 config.json，绝不上传第三方）</label>
+        <input type="password" id="cfgAiKey" placeholder="sk-..." />
+      </div>
+      <div class="field">
+        <label>默认 AI 初稿撰写系统提示词</label>
+        <textarea id="cfgAiSystem" rows="4"></textarea>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button onclick="closeModal('configModal')">取消</button>
+      <button class="primary" onclick="saveConfig()">保存并应用</button>
+    </div>
+  </div>
+</div>
+
+<!-- Template Modal -->
+<div class="modal-mask" id="templateModal">
+  <div class="modal" style="width:900px;">
+    <div class="modal-head">
+      <span>学校 1:1 排版规范模板库</span>
+      <button class="ghost sm" onclick="closeModal('templateModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--surface-soft);padding:11px 14px;border-radius:9px;border:1px solid var(--border);">
+        <div style="font-size:12.5px;color:var(--text-2);">
+          <strong style="color:var(--text);">导入其他学校 Word 模板（.docx）：</strong>自动解析页边距、页眉与字体字号，生成可继续精调的本地规范模板。
+        </div>
+        <div>
+          <input type="file" id="docxTemplateUpload" accept=".docx" style="display:none;" onchange="importDocxTemplate(event)" />
+          <button class="primary sm" onclick="document.getElementById('docxTemplateUpload').click()">+ 导入学校 .docx</button>
+        </div>
+      </div>
+      <div class="tpl-layout">
+        <div class="tpl-list" id="tplList"></div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div class="grid-2">
+            <div class="field">
+              <label>模板名称</label>
+              <input type="text" id="tplNameInput" />
+            </div>
+            <div class="field">
+              <label>页眉文字（留空表示无页眉）</label>
+              <input type="text" id="tplHeaderInput" />
+            </div>
+          </div>
+          <div class="field" style="flex:1;">
+            <label>1:1 排版规范 JSON 参数</label>
+            <textarea id="tplJsonEditor" rows="16" style="font-family:Consolas,monospace;font-size:12px;line-height:1.55;"></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button onclick="cloneSelectedTemplate()">另存为新学校模板</button>
+      <button onclick="closeModal('templateModal')">关闭</button>
+      <button class="primary" onclick="saveTemplateJson()">保存当前规范</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const state = {
+  config: null,
+  workspace: { majors: [], total_majors: 0, total_papers: 0, workspace_dir: "" },
+  templates: [],
+  filterStatus: "全部",
+  dashMode: "folders",
+  editorMode: "edit",
+  collapsedMajors: {},
+  current: null,
+  selectedMaterials: new Set(),
+  activeMaterial: null,
+  activeTplId: null,
+  saveTimer: null,
+};
+
+async function api(url, opts = {}) {
+  const res = await fetch(url, { headers: { "Content-Type": "application/json" }, ...opts });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "请求失败");
+  return data;
+}
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove("show"), 2600);
+}
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+}
+
+async function init() {
+  state.config = await api("/api/config");
+  document.getElementById("wsPathText").textContent = "本地目录：" + state.config.workspace_dir;
+  await Promise.all([refreshWorkspace(), refreshTemplates()]);
+  renderDashboard();
+
+  document.querySelectorAll("#statusFilters .pill").forEach(el => {
+    el.onclick = () => {
+      document.querySelectorAll("#statusFilters .pill").forEach(p => p.classList.remove("active"));
+      el.classList.add("active");
+      state.filterStatus = el.dataset.status;
+      renderTree();
+      if (!state.current) renderDashboard();
+    };
+  });
+
+  document.getElementById("btnToggleSidebar").onclick = () => {
+    document.getElementById("sidebar").classList.toggle("collapsed");
+  };
+
+  const editor = document.getElementById("draftEditor");
+  editor.addEventListener("input", () => {
+    updateWordCount();
+    document.getElementById("saveStateLabel").textContent = "待保存...";
+    clearTimeout(state.saveTimer);
+    state.saveTimer = setTimeout(() => saveDraft(false), 1200);
+  });
+
+  window.addEventListener("keydown", e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s" && state.current) {
+      e.preventDefault();
+      saveDraft(true);
+    }
+  });
+
+  initSplitResizer();
+}
+
+function initSplitResizer() {
+  const resizer = document.getElementById("splitResizer");
+  const left = document.getElementById("paneLeft");
+  const wrap = document.getElementById("splitWrap");
+  let dragging = false;
+  resizer.addEventListener("mousedown", () => {
+    dragging = true;
+    resizer.classList.add("dragging");
+    document.body.style.cursor = "col-resize";
+    document.body.style.userSelect = "none";
+  });
+  window.addEventListener("mousemove", e => {
+    if (!dragging) return;
+    const rect = wrap.getBoundingClientRect();
+    const pct = Math.min(68, Math.max(24, ((e.clientX - rect.left) / rect.width) * 100));
+    left.style.width = pct + "%";
+  });
+  window.addEventListener("mouseup", () => {
+    if (!dragging) return;
+    dragging = false;
+    resizer.classList.remove("dragging");
+    document.body.style.cursor = "";
+    document.body.style.userSelect = "";
+  });
+}
+
+async function refreshWorkspace() {
+  state.workspace = await api("/api/workspace");
+  document.getElementById("wsPathText").textContent = "本地目录：" + state.workspace.workspace_dir;
+  renderTree();
+  if (!state.current) renderDashboard();
+}
+
+async function refreshTemplates() {
+  const data = await api("/api/templates");
+  state.templates = data.templates || [];
+  const sel = document.getElementById("paperTemplateSelect");
+  sel.innerHTML = state.templates.map(t => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join("");
+  if (state.current && state.current.meta) {
+    sel.value = state.current.meta.template_id || (state.templates[0]?.id || "");
+  }
+}
+
+function getFilteredMajors() {
+  const q = document.getElementById("searchInput").value.trim().toLowerCase();
+  return state.workspace.majors.map(m => {
+    const papers = m.papers.filter(p => {
+      const okStatus = state.filterStatus === "全部" || p.status === state.filterStatus;
+      const okQuery = !q || p.name.toLowerCase().includes(q) || m.name.toLowerCase().includes(q);
+      return okStatus && okQuery;
+    });
+    return { ...m, filteredPapers: papers };
+  }).filter(m => !q || m.name.toLowerCase().includes(q) || m.filteredPapers.length > 0);
+}
+
+function renderTree() {
+  const container = document.getElementById("folderTree");
+  const majors = getFilteredMajors();
+  if (!majors.length) {
+    container.innerHTML = `<div class="empty-hint">暂无匹配的专业或论文。</div>`;
+    return;
+  }
+  container.innerHTML = majors.map(m => {
+    const collapsed = !!state.collapsedMajors[m.name];
+    return `
+      <div class="major-group">
+        <div class="major-header" onclick="toggleMajor('${esc(m.name)}')">
+          <div class="major-left">
+            <span style="color:var(--muted);font-size:11px;">${collapsed ? "▸" : "▾"}</span>
+            <svg class="ico" style="color:var(--primary);" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+            <span class="major-name" title="${esc(m.name)}">${esc(m.name)}</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:4px;">
+            <span class="count-tag">${m.filteredPapers.length}</span>
+            <button class="ghost sm" style="padding:2px 6px;" title="在该专业下新建论文" onclick="event.stopPropagation(); createPaperPrompt('${esc(m.name)}')">+</button>
+          </div>
+        </div>
+        ${collapsed ? "" : `<div class="paper-list">
+          ${m.filteredPapers.map(p => {
+            const isActive = state.current && state.current.major === m.name && state.current.paper === p.name;
+            return `
+              <div class="paper-item ${isActive ? "active" : ""}" onclick="openPaper('${esc(m.name)}', '${esc(p.name)}')">
+                <div class="paper-title">${esc(p.name)}</div>
+                <div class="paper-meta">
+                  <span class="status-badge st-${esc(p.status)}"><span class="status-dot"></span>${esc(p.status)}</span>
+                  <span>资料 ${p.material_count} · ${p.word_count}字</span>
+                </div>
+              </div>
+            `;
+          }).join("") || `<div style="font-size:12px;color:var(--muted);padding:4px 8px;">暂无匹配论文</div>`}
+        </div>`}
+      </div>
+    `;
+  }).join("");
+}
+
+function toggleMajor(name) {
+  state.collapsedMajors[name] = !state.collapsedMajors[name];
+  renderTree();
+}
+
+function setDashMode(mode) {
+  state.dashMode = mode;
+  document.getElementById("tabFolders").classList.toggle("active", mode === "folders");
+  document.getElementById("tabTable").classList.toggle("active", mode === "table");
+  renderDashboard();
+}
+
+function showDashboard() {
+  state.current = null;
+  document.getElementById("paperView").style.display = "none";
+  document.getElementById("dashboardView").style.display = "block";
+  renderDashboard();
+  renderTree();
+}
+
+function renderDashboard() {
+  const allPapers = state.workspace.majors.flatMap(m => m.papers);
+  const readyCount = allPapers.filter(p => p.status === "待排版").length;
+  const doneCount = allPapers.filter(p => p.status === "已定稿").length;
+
+  document.getElementById("statsGrid").innerHTML = `
+    <div class="stat-card">
+      <div><div class="stat-label">专业分类文件夹</div><div class="stat-val">${state.workspace.total_majors}</div></div>
+      <div class="stat-icon" style="background:#ebf1f8;color:#1e3f66;"><svg class="ico" style="width:20px;height:20px;" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></div>
+    </div>
+    <div class="stat-card">
+      <div><div class="stat-label">管理论文总数</div><div class="stat-val">${state.workspace.total_papers}</div></div>
+      <div class="stat-icon" style="background:#f3efe6;color:#5c5346;"><svg class="ico" style="width:20px;height:20px;" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+    </div>
+    <div class="stat-card">
+      <div><div class="stat-label">待一键排版</div><div class="stat-val" style="color:var(--accent);">${readyCount}</div></div>
+      <div class="stat-icon" style="background:#fdeee7;color:#c8552d;"><svg class="ico" style="width:20px;height:20px;" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+    </div>
+    <div class="stat-card">
+      <div><div class="stat-label">已定稿论文</div><div class="stat-val" style="color:var(--ok);">${doneCount}</div></div>
+      <div class="stat-icon" style="background:var(--ok-bg);color:var(--ok);"><svg class="ico" style="width:20px;height:20px;" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+    </div>
+  `;
+
+  const majors = getFilteredMajors();
+  const folderGrid = document.getElementById("folderGrid");
+  const tableCard = document.getElementById("allPapersTable");
+
+  if (state.dashMode === "folders") {
+    folderGrid.style.display = "grid";
+    tableCard.style.display = "none";
+    folderGrid.innerHTML = majors.map(m => {
+      const doneInMajor = m.papers.filter(p => p.status === "已定稿").length;
+      const pct = m.papers.length ? Math.round((doneInMajor / m.papers.length) * 100) : 0;
+      return `
+        <div class="folder-card">
+          <div class="folder-card-top">
+            <div class="folder-title">
+              <div class="folder-ico-box"><svg class="ico" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></div>
+              <span>${esc(m.name)}</span>
+            </div>
+            <span class="count-tag">${m.filteredPapers.length} 篇</span>
+          </div>
+          <div class="progress-bar" title="定稿进度 ${pct}%"><div class="progress-fill" style="width:${pct}%"></div></div>
+          <div class="folder-papers">
+            ${m.filteredPapers.slice(0, 4).map(p => `
+              <div class="folder-paper-row" onclick="openPaper('${esc(m.name)}', '${esc(p.name)}')">
+                <span class="folder-paper-link">${esc(p.name)}</span>
+                <span class="status-badge st-${esc(p.status)}">${esc(p.status)}</span>
+              </div>
+            `).join("") || `<span style="font-size:12px;color:var(--muted);padding:6px 0;">暂无匹配论文</span>`}
+            ${m.filteredPapers.length > 4 ? `<span style="font-size:12px;color:var(--muted);padding-left:7px;">还有 ${m.filteredPapers.length - 4} 篇…</span>` : ""}
+          </div>
+          <div class="folder-card-foot">
+            <span style="font-size:11.5px;color:var(--muted);">已定稿 ${doneInMajor}/${m.papers.length}</span>
+            <button class="sm" onclick="createPaperPrompt('${esc(m.name)}')">+ 新建论文</button>
+          </div>
+        </div>
+      `;
+    }).join("") || `<div class="empty-hint">暂无专业分类文件夹，点击右上角「+ 新建专业文件夹」开始管理。</div>`;
+  } else {
+    folderGrid.style.display = "none";
+    tableCard.style.display = "block";
+    const rows = majors.flatMap(m => m.filteredPapers);
+    tableCard.innerHTML = rows.length ? `
+      <table class="paper-table">
+        <thead>
+          <tr><th>论文题目</th><th>专业分类</th><th>进度状态</th><th>资料数</th><th>字数</th><th>最近更新</th></tr>
+        </thead>
+        <tbody>
+          ${rows.map(p => `
+            <tr onclick="openPaper('${esc(p.major)}', '${esc(p.name)}')">
+              <td style="font-weight:600;color:var(--primary);">${esc(p.name)}</td>
+              <td><span class="crumb-major">${esc(p.major)}</span></td>
+              <td><span class="status-badge st-${esc(p.status)}"><span class="status-dot"></span>${esc(p.status)}</span></td>
+              <td>${p.material_count} 份</td>
+              <td>${p.word_count} 字</td>
+              <td style="color:var(--muted);">${esc(p.updated_at)}</td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    ` : `<div class="empty-hint">当前筛选条件下暂无论文。</div>`;
+  }
+}
+
+async function createMajorPrompt() {
+  const name = prompt("请输入专业分类名称（例如：会计学、法学、汉语言文学、行政管理）：");
+  if (!name || !name.trim()) return;
+  try {
+    await api("/api/major/create", { method: "POST", body: JSON.stringify({ name: name.trim() }) });
+    toast("已创建专业文件夹：" + name.trim());
+    await refreshWorkspace();
+  } catch (e) { toast(e.message); }
+}
+
+async function createPaperPrompt(major) {
+  const paper = prompt(`在「${major}」下新建论文，请输入论文题目：`);
+  if (!paper || !paper.trim()) return;
+  try {
+    await api("/api/paper/create", { method: "POST", body: JSON.stringify({ major, paper: paper.trim() }) });
+    toast("已创建论文项目");
+    await refreshWorkspace();
+    await openPaper(major, paper.trim());
+  } catch (e) { toast(e.message); }
+}
+
+async function openPaper(major, paper) {
+  try {
+    const data = await api(`/api/paper?major=${encodeURIComponent(major)}&paper=${encodeURIComponent(paper)}`);
+    state.current = data;
+    state.selectedMaterials = new Set(data.materials.map(m => m.name));
+    state.activeMaterial = null;
+
+    document.getElementById("dashboardView").style.display = "none";
+    document.getElementById("paperView").style.display = "flex";
+    document.getElementById("checkBanner").style.display = "none";
+    document.getElementById("crumbMajor").textContent = major;
+    document.getElementById("crumbPaper").textContent = paper;
+    document.getElementById("paperStatusSelect").value = data.meta.status || "收集文献";
+    document.getElementById("paperTemplateSelect").value = data.meta.template_id || (state.templates[0]?.id || "");
+    document.getElementById("draftEditor").value = data.draft || "";
+
+    const cov = data.meta.cover || {};
+    document.getElementById("covCollege").value = cov.college || "继续教育学院";
+    document.getElementById("covMajor").value = cov.major || major;
+    document.getElementById("covGrade").value = cov.grade || "";
+    document.getElementById("covStudentId").value = cov.student_id || "";
+    document.getElementById("covStudentName").value = cov.student_name || "";
+    document.getElementById("covDirection").value = cov.direction || "";
+    document.getElementById("covAdvisor").value = cov.advisor || "";
+    document.getElementById("covAdvisorTitle").value = cov.advisor_title || "";
+
+    updateWordCount();
+    setEditorMode("edit");
+    document.getElementById("saveStateLabel").textContent = "已保存";
+
+    renderMaterials();
+    renderOutputs();
+    renderTree();
+
+    if (data.materials.length > 0) {
+      previewMaterial(data.materials[0]);
+    } else {
+      document.getElementById("previewTitle").textContent = "暂无参考资料";
+      document.getElementById("previewModes").innerHTML = "";
+      document.getElementById("previewBody").innerHTML = `<div class="empty-hint">点击上方「+ 导入资料」放入任务书、PDF 参考文献或资料文档，即可在左侧直接同步查阅。</div>`;
+    }
+  } catch (e) { toast(e.message); }
+}
+
+function setEditorMode(mode) {
+  state.editorMode = mode;
+  document.getElementById("modeEditBtn").classList.toggle("active", mode === "edit");
+  document.getElementById("modePrevBtn").classList.toggle("active", mode === "preview");
+  document.getElementById("draftEditor").style.display = mode === "edit" ? "block" : "none";
+  document.getElementById("liveA4Wrap").style.display = mode === "preview" ? "block" : "none";
+  if (mode === "preview") renderLiveA4();
+}
+
+function renderLiveA4() {
+  const md = document.getElementById("draftEditor").value || "";
+  const lines = md.splitlines ? md.splitlines() : md.split(/\r?\n/);
+  let html = "";
+  let i = 0;
+  while (i < lines.length) {
+    const l = lines[i].trim();
+    if (!l) { i++; continue; }
+    if (l.startsWith("|") && l.endsWith("|") && i + 1 < lines.length && /^\|[\s:\-|]+\|$/.test(lines[i+1].trim())) {
+      const tlines = [l]; i += 2;
+      while (i < lines.length && lines[i].trim().startsWith("|")) { tlines.push(lines[i].trim()); i++; }
+      const rows = tlines.map(r => r.replace(/^\||\|$/g, "").split("|").map(c => c.trim()));
+      html += `<table><thead><tr>${rows[0].map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>` +
+        rows.slice(1).map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("") + `</tbody></table>`;
+      continue;
+    }
+    if (l.startsWith("# ")) html += `<h1>${esc(l.slice(2))}</h1>`;
+    else if (l.startsWith("## ")) html += `<h2>${esc(l.slice(3))}</h2>`;
+    else if (l.startsWith("### ")) html += `<h3>${esc(l.slice(4))}</h3>`;
+    else if (l.startsWith("#### ")) html += `<h4>${esc(l.slice(5))}</h4>`;
+    else if (/^(关键词|Keywords)\s*[：:]/i.test(l) || /^\[\d+\]/.test(l)) {
+      html += `<p class="no-indent">${esc(l)}</p>`;
+    } else if (/^(表|图)\s*\d+/.test(l)) {
+      html += `<p class="no-indent" style="text-align:center;font-weight:700;font-size:13.5px;">${esc(l)}</p>`;
+    } else {
+      const formatted = esc(l).replace(/(\[\d+(?:[-,]\d+)*\])/g, "<sup>$1</sup>");
+      html += `<p>${formatted}</p>`;
+    }
+    i++;
+  }
+  document.getElementById("liveA4Page").innerHTML = html || `<div class="empty-hint">暂无正文内容</div>`;
+}
+
+function renderMaterials() {
+  const list = document.getElementById("materialList");
+  const mats = state.current?.materials || [];
+  if (!mats.length) {
+    list.innerHTML = `<div style="font-size:12px;color:var(--muted);padding:6px;">还没有放入任务书或参考文献</div>`;
+    return;
+  }
+  list.innerHTML = mats.map(m => {
+    const active = state.activeMaterial && state.activeMaterial.name === m.name;
+    const checked = state.selectedMaterials.has(m.name);
+    const ext = (m.ext || "").replace(".", "") || "file";
+    const extCls = ext === "pdf" ? "ext-pdf" : (ext === "docx" ? "ext-docx" : "");
+    return `
+      <div class="mat-row ${active ? "active" : ""}" onclick="previewMaterialByName('${esc(m.name)}')">
+        <div class="mat-left">
+          <input type="checkbox" ${checked ? "checked" : ""} title="勾选以包含到 AI 初稿提示词"
+            onclick="event.stopPropagation(); toggleSelectMaterial('${esc(m.name)}', this.checked)" />
+          <span class="ext-tag ${extCls}">${esc(ext)}</span>
+          <span class="mat-name" title="${esc(m.name)}">${esc(m.name)}</span>
+        </div>
+        <button class="ghost sm danger" onclick="event.stopPropagation(); deleteMaterial('${esc(m.name)}')">删除</button>
+      </div>
+    `;
+  }).join("");
+}
+
+function toggleSelectMaterial(name, checked) {
+  if (checked) state.selectedMaterials.add(name);
+  else state.selectedMaterials.delete(name);
+}
+
+function previewMaterialByName(name) {
+  const m = state.current.materials.find(x => x.name === name);
+  if (m) previewMaterial(m);
+}
+
+function previewMaterialByNameText(name) {
+  const m = state.current.materials.find(x => x.name === name);
+  if (m) previewMaterial(m, true);
+}
+
+async function previewMaterial(m, forceText = false) {
+  state.activeMaterial = m;
+  renderMaterials();
+  const { major, paper } = state.current;
+  const rawUrl = `/api/material/raw?major=${encodeURIComponent(major)}&paper=${encodeURIComponent(paper)}&name=${encodeURIComponent(m.name)}`;
+  document.getElementById("previewTitle").textContent = m.name;
+  const modes = document.getElementById("previewModes");
+  const body = document.getElementById("previewBody");
+
+  if (m.ext === ".pdf" && !forceText) {
+    modes.innerHTML = `<button class="sm" onclick="previewMaterialByNameText('${esc(m.name)}')">提取纯文本</button>`;
+    body.style.padding = "0";
+    body.innerHTML = `<iframe class="preview-iframe" src="${rawUrl}"></iframe>`;
+    return;
+  }
+
+  body.style.padding = "16px";
+  if ([".png", ".jpg", ".jpeg", ".gif", ".webp"].includes(m.ext)) {
+    modes.innerHTML = "";
+    body.innerHTML = `<img class="preview-img" src="${rawUrl}" />`;
+    return;
+  }
+
+  modes.innerHTML = m.ext === ".pdf"
+    ? `<button class="sm" onclick="previewMaterialByName('${esc(m.name)}')">返回 PDF 原文</button>`
+    : "";
+  body.innerHTML = `<div class="empty-hint">正在读取资料内容...</div>`;
+  try {
+    const res = await api(`/api/material/text?major=${encodeURIComponent(major)}&paper=${encodeURIComponent(paper)}&name=${encodeURIComponent(m.name)}`);
+    body.innerHTML = `<pre>${esc(res.text || "(文件内容为空)")}</pre>`;
+  } catch (e) {
+    body.innerHTML = `<div class="empty-hint">读取失败：${esc(e.message)}</div>`;
+  }
+}
+
+async function uploadMaterials(ev) {
+  const files = Array.from(ev.target.files || []);
+  if (!files.length || !state.current) return;
+  for (const file of files) {
+    const b64 = await fileToBase64(file);
+    await api("/api/material/upload", {
+      method: "POST",
+      body: JSON.stringify({ major: state.current.major, paper: state.current.paper, filename: file.name, content_base64: b64 }),
+    });
+  }
+  ev.target.value = "";
+  toast(`已导入 ${files.length} 份本地资料`);
+  await openPaper(state.current.major, state.current.paper);
+  await refreshWorkspace();
+}
+
+async function deleteMaterial(filename) {
+  if (!confirm(`确定删除本地资料「${filename}」吗？`)) return;
+  await api("/api/material/delete", {
+    method: "POST",
+    body: JSON.stringify({ major: state.current.major, paper: state.current.paper, filename }),
+  });
+  toast("已删除资料");
+  await openPaper(state.current.major, state.current.paper);
+  await refreshWorkspace();
+}
+
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result).split(",")[1] || "");
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+function updateWordCount() {
+  const text = document.getElementById("draftEditor").value || "";
+  document.getElementById("wordCountLabel").textContent = `${text.replace(/\s+/g, "").length} 字`;
+}
+
+function insertSnippet(snippet) {
+  if (state.editorMode !== "edit") setEditorMode("edit");
+  const el = document.getElementById("draftEditor");
+  const start = el.selectionStart, end = el.selectionEnd;
+  el.value = el.value.slice(0, start) + snippet + el.value.slice(end);
+  el.focus();
+  el.selectionStart = el.selectionEnd = start + snippet.length;
+  updateWordCount();
+  saveDraft(false);
+}
+
+async function saveDraft(showMsg = false) {
+  if (!state.current) return;
+  await api("/api/paper/save", {
+    method: "POST",
+    body: JSON.stringify({ major: state.current.major, paper: state.current.paper, draft: document.getElementById("draftEditor").value }),
+  });
+  document.getElementById("saveStateLabel").textContent = "已保存";
+  if (showMsg) toast("初稿已保存到本地 draft.md");
+  await refreshWorkspace();
+}
+
+function toggleCoverBar() {
+  const el = document.getElementById("coverBar");
+  el.style.display = el.style.display === "none" ? "block" : "none";
+}
+
+function getCoverForm() {
+  return {
+    college: document.getElementById("covCollege").value.trim(),
+    major: document.getElementById("covMajor").value.trim(),
+    grade: document.getElementById("covGrade").value.trim(),
+    student_id: document.getElementById("covStudentId").value.trim(),
+    student_name: document.getElementById("covStudentName").value.trim(),
+    direction: document.getElementById("covDirection").value.trim(),
+    advisor: document.getElementById("covAdvisor").value.trim(),
+    advisor_title: document.getElementById("covAdvisorTitle").value.trim(),
+  };
+}
+
+async function saveCoverMeta() {
+  if (!state.current) return;
+  await api("/api/paper/save", {
+    method: "POST",
+    body: JSON.stringify({ major: state.current.major, paper: state.current.paper, cover: getCoverForm() }),
+  });
+  toast("封面信息已保存");
+}
+
+async function savePaperMeta() {
+  if (!state.current) return;
+  await api("/api/paper/save", {
+    method: "POST",
+    body: JSON.stringify({
+      major: state.current.major,
+      paper: state.current.paper,
+      status: document.getElementById("paperStatusSelect").value,
+      template_id: document.getElementById("paperTemplateSelect").value,
+    }),
+  });
+  toast("已更新论文状态与模板");
+  await refreshWorkspace();
+}
+
+async function deleteCurrentPaper() {
+  if (!state.current) return;
+  if (!confirm(`确定删除整个论文文件夹「${state.current.paper}」吗？此操作不可撤销。`)) return;
+  await api("/api/paper/delete", {
+    method: "POST",
+    body: JSON.stringify({ major: state.current.major, paper: state.current.paper }),
+  });
+  toast("已删除论文文件夹");
+  showDashboard();
+  await refreshWorkspace();
+}
+
+async function buildAiPrompt() {
+  const res = await api("/api/ai/prompt", {
+    method: "POST",
+    body: JSON.stringify({
+      major: state.current.major,
+      paper: state.current.paper,
+      materials: Array.from(state.selectedMaterials),
+      instruction: document.getElementById("aiExtraPrompt").value,
+    }),
+  });
+  return res.prompt;
+}
+
+async function copyAiPrompt() {
+  try {
+    const prompt = await buildAiPrompt();
+    await navigator.clipboard.writeText(prompt);
+    toast(`已打包 ${state.selectedMaterials.size} 份资料提示词，可直接粘贴给外部 AI`);
+  } catch (e) { toast(e.message); }
+}
+
+async function generateAiDraft() {
+  const btn = document.getElementById("btnAiDraft");
+  btn.disabled = true; btn.textContent = "生成中...";
+  try {
+    const prompt = await buildAiPrompt();
+    const res = await api("/api/ai/generate", { method: "POST", body: JSON.stringify({ prompt }) });
+    document.getElementById("draftEditor").value = res.content;
+    updateWordCount();
+    await saveDraft(false);
+    toast("AI 初稿已生成并保存");
+  } catch (e) { toast(e.message); }
+  finally { btn.disabled = false; btn.textContent = "AI 生成初稿"; }
+}
+
+async function runComplianceCheck() {
+  if (!state.current) return;
+  const res = await api("/api/format/check", {
+    method: "POST",
+    body: JSON.stringify({
+      draft: document.getElementById("draftEditor").value,
+      template_id: document.getElementById("paperTemplateSelect").value,
+    }),
+  });
+  const banner = document.getElementById("checkBanner");
+  banner.style.display = "block";
+  banner.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <strong>规范预检（${esc(res.template_name)}）— 通过 ${res.passed}/${res.total} 项 · 当前 ${res.total_chars} 字</strong>
+      <button class="ghost sm" onclick="document.getElementById('checkBanner').style.display='none'">收起</button>
+    </div>
+    <div class="check-list">
+      ${res.checks.map(c => `<span class="${c.ok ? "check-ok" : "check-warn"}">${c.ok ? "✓" : "⚠"} ${esc(c.item)}：${esc(c.detail)}</span>`).join("")}
+    </div>
+  `;
+}
+
+
+async function formatDocxInplace(ev) {
+  const file = ev.target.files?.[0];
+  if (!file || !state.current) return;
+  try {
+    toast("正在原位洗版（保留Word原生图表与合并表格）...");
+    const b64 = await fileToBase64(file);
+    const res = await api("/api/format/docx_inplace", {
+      method: "POST",
+      body: JSON.stringify({
+        major: state.current.major,
+        paper: state.current.paper,
+        filename: file.name,
+        content_base64: b64,
+        template_id: document.getElementById("paperTemplateSelect").value,
+      }),
+    });
+    toast("原位洗版完成，已保存至 output 并开始下载");
+    const a = document.createElement("a");
+    a.href = res.download_url; a.download = res.filename; a.click();
+    await openPaper(state.current.major, state.current.paper);
+  } catch (e) { toast(e.message); }
+  ev.target.value = "";
+}
+
+async function exportFormattedDocx() {
+  if (!state.current) return;
+  try {
+    toast("正在按学校模板 1:1 排版生成 Word...");
+    const res = await api("/api/format/export", {
+      method: "POST",
+      body: JSON.stringify({
+        major: state.current.major,
+        paper: state.current.paper,
+        draft: document.getElementById("draftEditor").value,
+        template_id: document.getElementById("paperTemplateSelect").value,
+        cover: getCoverForm(),
+      }),
+    });
+    toast("1:1 排版完成，已保存至本地 output 目录并开始下载");
+    const a = document.createElement("a");
+    a.href = res.download_url; a.download = res.filename; a.click();
+    await openPaper(state.current.major, state.current.paper);
+  } catch (e) { toast(e.message); }
+}
+
+function renderOutputs() {
+  const el = document.getElementById("outputLinks");
+  const outs = state.current?.outputs || [];
+  if (!outs.length) {
+    el.innerHTML = `<span style="color:var(--muted);">成稿输出：暂无（点击右上角「一键排版导出 Word」）</span>`;
+    return;
+  }
+  const { major, paper } = state.current;
+  el.innerHTML = `<span style="color:var(--muted);">已生成成稿：</span>` + outs.slice(0, 3).map(o => {
+    const url = `/api/output/download?major=${encodeURIComponent(major)}&paper=${encodeURIComponent(paper)}&name=${encodeURIComponent(o.name)}`;
+    return `<a class="output-chip" href="${url}" download="${esc(o.name)}">⬇ ${esc(o.name)}</a>`;
+  }).join("");
+}
+
+/* Modals */
+function openConfigModal() {
+  document.getElementById("cfgWorkspaceDir").value = state.config.workspace_dir || "";
+  document.getElementById("cfgAiBaseUrl").value = state.config.ai?.base_url || "";
+  document.getElementById("cfgAiModel").value = state.config.ai?.model || "";
+  document.getElementById("cfgAiKey").value = state.config.ai?.api_key || "";
+  document.getElementById("cfgAiSystem").value = state.config.ai?.system_prompt || "";
+  document.getElementById("configModal").classList.add("show");
+}
+
+async function shutdownServer() {
+  if (!confirm("确定关闭本地论文工作台后台服务吗？")) return;
+  try { await api("/api/shutdown", { method: "POST", body: "{}" }); } catch (e) {}
+  document.body.innerHTML = `<div style="display:grid;place-items:center;height:100vh;font-family:sans-serif;color:#4b525c;"><div><h2 style="margin:0 0 8px;">论文工作台后台服务已安全关闭</h2><p style="margin:0;font-size:13px;">你可以直接关闭此网页标签，下次点击桌面快捷方式即可重新打开。</p></div></div>`;
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove("show"); }
+
+async function saveConfig() {
+  try {
+    const res = await api("/api/config", {
+      method: "POST",
+      body: JSON.stringify({
+        workspace_dir: document.getElementById("cfgWorkspaceDir").value.trim(),
+        ai: {
+          base_url: document.getElementById("cfgAiBaseUrl").value.trim(),
+          model: document.getElementById("cfgAiModel").value.trim(),
+          api_key: document.getElementById("cfgAiKey").value.trim(),
+          system_prompt: document.getElementById("cfgAiSystem").value.trim(),
+        },
+      }),
+    });
+    state.config = res.config;
+    closeModal("configModal");
+    showDashboard();
+    await Promise.all([refreshWorkspace(), refreshTemplates()]);
+    toast("自定义入口已保存并切换生效");
+  } catch (e) { toast(e.message); }
+}
+
+function openTemplateModal() {
+  renderTemplateList();
+  if (state.templates.length) selectTemplateForEdit(state.activeTplId || state.templates[0].id);
+  document.getElementById("templateModal").classList.add("show");
+}
+
+function renderTemplateList() {
+  document.getElementById("tplList").innerHTML = state.templates.map(t => `
+    <div class="tpl-item ${state.activeTplId === t.id ? "active" : ""}" onclick="selectTemplateForEdit('${esc(t.id)}')">
+      <div style="font-size:13px;">${esc(t.name)}</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:2px;">${esc(t.school || "")}</div>
+    </div>
+  `).join("");
+}
+
+function selectTemplateForEdit(id) {
+  const tpl = state.templates.find(t => t.id === id);
+  if (!tpl) return;
+  state.activeTplId = id;
+  renderTemplateList();
+  document.getElementById("tplNameInput").value = tpl.name || "";
+  document.getElementById("tplHeaderInput").value = tpl.page?.header_text || "";
+  document.getElementById("tplJsonEditor").value = JSON.stringify(tpl, null, 2);
+}
+
+async function saveTemplateJson() {
+  try {
+    const tpl = JSON.parse(document.getElementById("tplJsonEditor").value);
+    tpl.name = document.getElementById("tplNameInput").value.trim() || tpl.name;
+    if (!tpl.page) tpl.page = {};
+    tpl.page.header_text = document.getElementById("tplHeaderInput").value;
+    await api("/api/templates/save", { method: "POST", body: JSON.stringify({ template: tpl }) });
+    await refreshTemplates();
+    selectTemplateForEdit(tpl.id);
+    toast("学校排版规范已保存");
+  } catch (e) { toast("保存失败：" + e.message); }
+}
+
+async function cloneSelectedTemplate() {
+  const newName = prompt("请输入新学校模板名称（例如：XX大学2026理工科论文规范）：");
+  if (!newName || !newName.trim()) return;
+  try {
+    const tpl = JSON.parse(document.getElementById("tplJsonEditor").value);
+    tpl.id = "school_" + Date.now();
+    tpl.name = newName.trim();
+    tpl.school = newName.trim();
+    await api("/api/templates/save", { method: "POST", body: JSON.stringify({ template: tpl }) });
+    await refreshTemplates();
+    selectTemplateForEdit(tpl.id);
+    toast("已新建学校模板：" + newName.trim());
+  } catch (e) { toast(e.message); }
+}
+
+async function importDocxTemplate(ev) {
+  const file = ev.target.files?.[0];
+  if (!file) return;
+  const name = prompt("请输入该学校模板名称：", file.name.replace(/\.docx$/i, "")) || file.name;
+  try {
+    const b64 = await fileToBase64(file);
+    const res = await api("/api/templates/import_docx", {
+      method: "POST",
+      body: JSON.stringify({ name, school: name, content_base64: b64 }),
+    });
+    await refreshTemplates();
+    selectTemplateForEdit(res.template.id);
+    toast("已解析学校 .docx 模板并加入模板库");
+  } catch (e) { toast(e.message); }
+  ev.target.value = "";
+}
+
+init();
+</script>
+</body>
+</html>
